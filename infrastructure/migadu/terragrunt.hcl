@@ -60,7 +60,7 @@ inputs = {
       may_receive = false
       managed_password = {
         onepassword = {
-          vault = "truenas-terraform"
+          vault = "kubernetes-utils"
           item  = "LLDAP SMTP"
         }
       }
