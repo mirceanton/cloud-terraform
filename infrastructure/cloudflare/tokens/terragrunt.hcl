@@ -36,7 +36,7 @@ inputs = {
         resources         = { "com.cloudflare.api.account.zone.${dependency.mirceanton_com.outputs.zone_id}" = "*" }
       }]
       onepassword = {
-        vault = "kubernetes-home-ops-cloud"
+        vault = "kubernetes-home-ops"
         item  = "CertManager - Cloudflare API Token"
       }
     }
@@ -49,7 +49,7 @@ inputs = {
         resources         = { "com.cloudflare.api.account.zone.${dependency.mirceanton_com.outputs.zone_id}" = "*" }
       }]
       onepassword = {
-        vault = "kubernetes-public-cloud"
+        vault = "kubernetes-public"
         item  = "CertManager - Cloudflare API Token"
       }
     }
@@ -62,7 +62,7 @@ inputs = {
         resources         = { "com.cloudflare.api.account.zone.${dependency.mirceanton_com.outputs.zone_id}" = "*" }
       }]
       onepassword = {
-        vault = "kubernetes-public-cloud"
+        vault = "kubernetes-public"
         item  = "ExternalDNS - Cloudflare API Token"
       }
     }
@@ -88,7 +88,7 @@ inputs = {
         resources         = { "com.cloudflare.api.account.${local.account_id}" = "*" }
       }]
       onepassword = {
-        vault = "kubernetes-home-ops-cloud"
+        vault = "kubernetes-home-ops"
         item  = "CRD Schemas - Cloudflare Token"
       }
     }

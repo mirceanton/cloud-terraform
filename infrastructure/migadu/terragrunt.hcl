@@ -40,7 +40,7 @@ inputs = {
       may_send = false
       managed_password = {
         onepassword = {
-          vault = "kubernetes-home-ops-cloud"
+          vault = "kubernetes-home-ops"
           item  = "Affine - SMTP"
         }
       }
@@ -50,7 +50,7 @@ inputs = {
       may_send = false
       managed_password = {
         onepassword = {
-          vault = "kubernetes-home-ops-cloud"
+          vault = "kubernetes-home-ops"
           item  = "Paperless - SMTP"
         }
       }
@@ -60,7 +60,7 @@ inputs = {
       may_receive = false
       managed_password = {
         onepassword = {
-          vault = "kubernetes-utils-cloud"
+          vault = "truenas-terraform"
           item  = "LLDAP SMTP"
         }
       }
