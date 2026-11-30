@@ -75,7 +75,7 @@ inputs = {
         resources         = { "com.cloudflare.api.account.zone.${dependency.mirceanton_com.outputs.zone_id}" = "*" }
       }]
       onepassword = {
-        vault = "kubernetes-utils"
+        vault = "kubernetes-utils-cloud"
         item  = "CertManager - Cloudflare API Token"
       }
     }
