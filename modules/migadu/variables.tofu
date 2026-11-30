@@ -27,7 +27,7 @@ variable "mailboxes" {
     managed_password = optional(object({
       rotation_days = optional(number, 30)
       onepassword = optional(object({
-        vault = optional(string, "cloud-terraform")
+        vault = optional(string, "cloud-terraform-generated")
         item  = optional(string) # defaults to "Migadu - <title-cased name>"
       }), {})
     }), {})
