@@ -55,6 +55,16 @@ inputs = {
         }
       }
     }
+    "truenas.bot" = {
+      name        = "TrueNAS"
+      may_receive = false
+      managed_password = {
+        onepassword = {
+          vault = "truenas-terraform-cloud"
+          item  = "TrueNAS SMTP"
+        }
+      }
+    }
     "ldap.bot" = {
       name    = "LDAP",
       may_receive = false
