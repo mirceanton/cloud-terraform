@@ -81,7 +81,7 @@ inputs = {
       bucket_name   = "mirceanton-obsidian-sync"
       rotation_days = 90
       onepassword = {
-        vault = "cloud-terraform"
+        vault = "cloud-terraform-generated"
         item  = "Backblaze - obsidian-sync-desktop"
       }
     }
@@ -90,7 +90,7 @@ inputs = {
       bucket_name   = "mirceanton-obsidian-sync"
       rotation_days = 90
       onepassword = {
-        vault = "cloud-terraform"
+        vault = "cloud-terraform-generated"
         item  = "Backblaze - obsidian-sync-mobile"
       }
     }
