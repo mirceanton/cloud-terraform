@@ -60,7 +60,7 @@ inputs = {
       may_receive = false
       managed_password = {
         onepassword = {
-          vault = "kubernetes-utils"
+          vault = "kubernetes-utils-cloud"
           item  = "LLDAP SMTP"
         }
       }
