@@ -68,7 +68,7 @@ inputs = {
       bucket_name  = "mirceanton-truenas-backup"
       rotation_days = 180
       onepassword = {
-        vault = "truenas-terraform"
+        vault = "truenas-terraform-cloud"
         item  = "Backblaze Backups"
       }
     }
@@ -100,7 +100,7 @@ inputs = {
       bucket_name   = "tfstate-mikrotik-terraform"
       rotation_days = 7
       onepassword = {
-        vault = "mikrotik-terraform"
+        vault = "mikrotik-terraform-cloud"
         item  = "Backblaze B2 State"
       }
     }
@@ -109,7 +109,7 @@ inputs = {
       bucket_name   = "tfstate-truenas-terraform"
       rotation_days = 7
       onepassword = {
-        vault = "truenas-terraform"
+        vault = "truenas-terraform-cloud"
         item  = "Backblaze B2 State"
       }
     }

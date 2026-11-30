@@ -115,7 +115,7 @@ inputs = {
         resources         = { "com.cloudflare.api.account.zone.${dependency.mirceanton_com.outputs.zone_id}" = "*" }
       }]
       onepassword = {
-        vault = "truenas-terraform"
+        vault = "truenas-terraform-cloud"
         item  = "ACME DNS - Cloudflare Token"
       }
     }
@@ -131,7 +131,7 @@ inputs = {
         }
       }]
       onepassword = {
-        vault = "mikrotik-terraform"
+        vault = "mikrotik-terraform-cloud"
         item  = "Cloudflare DNS Token"
       }
     }
