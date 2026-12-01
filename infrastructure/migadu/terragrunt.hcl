@@ -34,9 +34,20 @@ inputs = {
     # =============================================================================================
     # Bot Accounts
     # =============================================================================================
+    "keycloak.bot" = {
+      name            = "Keycloak"
+      may_receive     = false
+      may_access_imap = false
+      managed_password = {
+        onepassword = {
+          vault = "kubernetes-utils-cloud"
+          item  = "Keycloak - SMTP"
+        }
+      }
+    }
     "affine.bot" = {
-      name    = "Affine",
-      aliases = ["affine.mcp"]
+      name     = "Affine",
+      aliases  = ["affine.mcp"]
       may_send = false
       managed_password = {
         onepassword = {
@@ -46,7 +57,7 @@ inputs = {
       }
     }
     "paperless.bot" = {
-      name = "Paperless",
+      name     = "Paperless",
       may_send = false
       managed_password = {
         onepassword = {
@@ -66,7 +77,7 @@ inputs = {
       }
     }
     "ldap.bot" = {
-      name    = "LDAP",
+      name        = "LDAP",
       may_receive = false
       managed_password = {
         onepassword = {
