@@ -39,6 +39,19 @@ inputs = {
       ]
     }
 
+    # CloudNativePG (barman-cloud) base backups and WAL for the utils/admin cluster. Barman owns
+    # retention, so files hidden by it are removed after a day instead of piling up as versions.
+    "mirceanton-utils-cnpg-backup" = {
+      bucket_type = "allPrivate"
+      lifecycle_rules = [
+        {
+          file_name_prefix              = ""
+          days_from_uploading_to_hiding = 0
+          days_from_hiding_to_deleting  = 1
+        }
+      ]
+    }
+
     "tfstate-mikrotik-terraform" = {
       bucket_type = "allPrivate"
       lifecycle_rules = [
@@ -92,6 +105,18 @@ inputs = {
       onepassword = {
         vault = "cloud-terraform-generated"
         item  = "Backblaze - obsidian-sync-mobile"
+      }
+    }
+
+    # Consumed by the CNPG ObjectStore on the utils cluster (admin-ops). Pods read it as env vars,
+    # so a rotation needs a restart: keep the interval long.
+    "mirceanton-utils-cnpg-backup" = {
+      capabilities  = local.full
+      bucket_name   = "mirceanton-utils-cnpg-backup"
+      rotation_days = 180
+      onepassword = {
+        vault = "kubernetes-utils-cloud"
+        item  = "Backblaze - CNPG Backups"
       }
     }
 
