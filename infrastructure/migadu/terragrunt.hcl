@@ -86,5 +86,16 @@ inputs = {
         }
       }
     }
+    "agents.bot" = {
+      name        = "Agents",
+      aliases     = ["agents"]
+      may_receive = false
+      managed_password = {
+        onepassword = {
+          vault = "kubernetes-home-ops-cloud"
+          item  = "Agents SMTP"
+        }
+      }
+    }
   }
 }
