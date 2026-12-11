@@ -52,6 +52,18 @@ inputs = {
       ]
     }
 
+    # The harness DB keeps attachment metadata and shows files removed by this rule as expired.
+    "mirceanton-harness-attachments" = {
+      bucket_type = "allPrivate"
+      lifecycle_rules = [
+        {
+          file_name_prefix              = ""
+          days_from_uploading_to_hiding = 30
+          days_from_hiding_to_deleting  = 1
+        }
+      ]
+    }
+
     "tfstate-mikrotik-terraform" = {
       bucket_type = "allPrivate"
       lifecycle_rules = [
@@ -77,8 +89,8 @@ inputs = {
     # TODO: rotation_days = 30 once TrueNAS cloud sync tasks are managed in the
     # home-ops repo and consume this key from 1Password automatically.
     "mirceanton-truenas-backup-main" = {
-      capabilities = local.full
-      bucket_name  = "mirceanton-truenas-backup"
+      capabilities  = local.full
+      bucket_name   = "mirceanton-truenas-backup"
       rotation_days = 180
       onepassword = {
         vault = "truenas-terraform-cloud"
@@ -117,6 +129,17 @@ inputs = {
       onepassword = {
         vault = "kubernetes-utils-cloud"
         item  = "Backblaze - CNPG Backups"
+      }
+    }
+
+    # The harness reads this key as env vars, so a rotation needs a restart.
+    "mirceanton-harness-attachments" = {
+      capabilities  = ["readFiles", "writeFiles", "deleteFiles", "listFiles"]
+      bucket_name   = "mirceanton-harness-attachments"
+      rotation_days = 180
+      onepassword = {
+        vault = "kubernetes-home-ops-cloud"
+        item  = "Backblaze - Harness Attachments"
       }
     }
 
