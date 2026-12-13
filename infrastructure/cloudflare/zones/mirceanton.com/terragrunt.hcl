@@ -140,7 +140,7 @@ inputs = {
     "migadu_dmarc" = {
       type    = "TXT"
       name    = "_dmarc"
-      value   = "\"v=DMARC1; p=quarantine;\""
+      value   = "\"v=DMARC1; p=quarantine; rua=mailto:dmarc@mirceanton.com;\""
       comment = "Managed by github.com/mirceanton/cloud-terraform | Migadu DMARC Policy"
     },
     "migadu_spf" = {
