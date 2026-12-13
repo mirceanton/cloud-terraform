@@ -21,6 +21,17 @@ variable "mailboxes" {
     spam_aggressiveness     = optional(string, "default")
     aliases                 = optional(list(string), [])
 
+    # Extra From addresses for this mailbox. An alias only receives; sending as another address needs an
+    # identity. With password_use = "none" the identity is a sender persona only: SMTP authentication stays
+    # with the mailbox address and password, the identity just authorizes the From address.
+    identities = optional(list(object({
+      local_part   = string
+      name         = string
+      may_send     = optional(bool, true)
+      may_receive  = optional(bool, false)
+      password_use = optional(string, "none")
+    })), [])
+
     # Terraform generates the mailbox password, rotates it every
     # rotation_days (set e.g. 3650 to effectively disable rotation), and
     # pushes it to the given 1Password item.

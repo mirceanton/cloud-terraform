@@ -9,6 +9,13 @@ locals {
     }
   ]...)
 
+  all_identities = merge([
+    for local_part, mb in var.mailboxes : {
+      for identity in mb.identities :
+      "${local_part}:${identity.local_part}" => merge(identity, { mailbox_local_part = local_part })
+    }
+  ]...)
+
   managed_password_mailboxes = { for k, v in var.mailboxes : k => v if v.managed_password != null }
 }
 
@@ -36,4 +43,18 @@ resource "migadu_alias" "aliases" {
   domain_name  = var.domain_name
   local_part   = each.value.alias_local_part
   destinations = ["${each.value.mailbox_local_part}@${var.domain_name}"]
+}
+
+resource "migadu_identity" "identities" {
+  for_each = local.all_identities
+
+  domain_name  = var.domain_name
+  local_part   = each.value.mailbox_local_part
+  identity     = each.value.local_part
+  name         = each.value.name
+  may_send     = each.value.may_send
+  may_receive  = each.value.may_receive
+  password_use = each.value.password_use
+
+  depends_on = [migadu_mailbox.mailbox]
 }

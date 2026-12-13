@@ -88,8 +88,10 @@ inputs = {
     }
     "agents.bot" = {
       name        = "Agents",
-      aliases     = ["agents"]
       may_receive = false
+      # Send-as address. It must be an identity, not an alias: Migadu rejects MAIL FROM for an alias
+      # (550 5.7.1). Authentication stays agents.bot@ with the mailbox password.
+      identities = [{ local_part = "agents", name = "Homelab Agents" }]
       managed_password = {
         onepassword = {
           vault = "kubernetes-home-ops-cloud"
