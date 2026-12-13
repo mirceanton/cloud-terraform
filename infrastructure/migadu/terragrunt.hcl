@@ -21,7 +21,7 @@ inputs = {
     # =============================================================================================
     "mircea" = {
       name             = "Personal"
-      aliases          = ["me", "personal", "business", "contact"]
+      aliases          = ["me", "personal", "business", "contact", "dmarc"]
       managed_password = { rotation_days = 365 }
     }
     "spam" = {
