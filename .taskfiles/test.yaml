@@ -1,0 +1,31 @@
+---
+version: "3"
+
+tasks:
+  default:
+    desc: Run all tests.
+    cmds:
+      - task: scripts
+      - task: modules
+
+  scripts:
+    desc: Test the CI scripts against a fake terragrunt
+    cmd: uv run --no-project --python '>=3.11' python -m unittest discover -s .github/scripts/tests
+
+  modules:
+    desc: Run tofu test in every module that has tests
+    # In a copy, because `init` leaves a lock file behind. All modules are copied, so they can use each other.
+    cmd: |
+      tmp="$(mktemp -d)"
+      trap 'rm -rf "$tmp"' EXIT
+      mkdir "$tmp/plugins"
+      export TF_PLUGIN_CACHE_DIR="$tmp/plugins"
+      cp -R modules "$tmp/modules"
+
+      failed=0
+      for module in modules/*/; do
+        ls "$module"tests/*.tftest.hcl >/dev/null 2>&1 || continue
+        echo "=== $module"
+        (cd "$tmp/$module" && tofu init -backend=false -input=false >/dev/null && tofu test) || failed=1
+      done
+      exit "$failed"

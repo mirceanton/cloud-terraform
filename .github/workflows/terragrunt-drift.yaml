@@ -54,25 +54,18 @@ jobs:
         with:
           timeout_minutes: 10
           max_attempts: 3
-          command: |
-            set -o pipefail
-            terragrunt run --all --no-color -- plan --detailed-exitcode 2>&1 | tee plan_output.txt || true
-            TG_EXIT="${PIPESTATUS[0]}"
+          command: uv run .github/scripts/run-terragrunt.py drift terragrunt-drift
 
-            if [ "$TG_EXIT" -eq 0 ]; then
-              echo "drift_detected=false" >> "$GITHUB_OUTPUT"
-            elif [ "$TG_EXIT" -eq 2 ]; then
-              echo "drift_detected=true" >> "$GITHUB_OUTPUT"
-            else
-              echo "Terragrunt plan failed with exit code $TG_EXIT" >&2
-              exit "$TG_EXIT"
-            fi
+      - name: Write Workflow Summary
+        if: always() && steps.plan.outcome != 'skipped'
+        run: cat terragrunt-drift/report.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload Plan Output
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: plan-output
-          path: plan_output.txt
+          path: terragrunt-drift/
           retention-days: 1
 
   issue-management:
@@ -102,19 +95,15 @@ jobs:
         if: needs.terragrunt-plan.outputs.drift_detected == 'true'
         env:
           GITHUB_TOKEN: "${{ steps.app-token.outputs.token }}"
-          RUN_NUMBER: "${{ github.run_number }}"
-          RUN_URL: "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
         run: |
-          uv run .github/scripts/generate-comment.py plan_output.txt issue_body.txt drift
-
           # Match the exact title: `gh issue list --search` is fuzzy and can return an unrelated issue
           # (it once matched the Renovate dashboard, which a later step then tried to close).
           ISSUE_NUMBER=$(gh issue list --state "all" --limit 500 --json "number,title" --jq '[.[] | select(.title == env.ISSUE_TITLE)][0].number // empty')
           if [ -n "$ISSUE_NUMBER" ]; then
             gh issue reopen "$ISSUE_NUMBER"
-            gh issue edit "$ISSUE_NUMBER" --body-file issue_body.txt
+            gh issue edit "$ISSUE_NUMBER" --body-file report.md
           else
-            ISSUE_URL=$(gh issue create --title "$ISSUE_TITLE" --body-file issue_body.txt)
+            ISSUE_URL=$(gh issue create --title "$ISSUE_TITLE" --body-file report.md)
             ISSUE_NUMBER="${ISSUE_URL##*/}"
           fi
           gh issue pin "$ISSUE_NUMBER"
