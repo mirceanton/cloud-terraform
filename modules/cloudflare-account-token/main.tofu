@@ -38,4 +38,9 @@ resource "cloudflare_account_token" "this" {
 
   condition  = each.value.condition
   expires_on = timeadd(time_rotating.expiry[each.key].rfc3339, "${each.value.validity_days * 24}h")
+
+  # Without this a rotation only moves expires_on, which keeps the same secret alive.
+  lifecycle {
+    replace_triggered_by = [time_rotating.expiry[each.key]]
+  }
 }
