@@ -11,6 +11,7 @@ resource "b2_application_key" "this" {
   name_prefix  = each.value.name_prefix
 
   lifecycle {
-    replace_triggered_by = [time_rotating.key_rotation[each.key]]
+    create_before_destroy = true # B2 key names are not unique; the old key works until the new one is stored
+    replace_triggered_by  = [time_rotating.key_rotation[each.key]]
   }
 }
