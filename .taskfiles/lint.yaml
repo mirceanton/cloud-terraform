@@ -15,9 +15,9 @@ tasks:
     cmds:
       - task: actions
       - task lint:yaml -- -lint
-      - task: terragrunt
+      - task lint:terragrunt -- --check
 
   actions: actionlint {{.CLI_ARGS}}
   yaml: yamlfmt {{.CLI_ARGS}} **/*.yaml
-  terragrunt: terragrunt hcl format
+  terragrunt: terragrunt hcl format {{.CLI_ARGS}}
 
