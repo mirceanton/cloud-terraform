@@ -1,6 +1,6 @@
 resource "time_rotating" "key_rotation" {
   for_each      = var.keys
-  rotation_days = coalesce(each.value.rotation_days, 36500)
+  rotation_days = each.value.rotation_days
 }
 
 resource "b2_application_key" "this" {

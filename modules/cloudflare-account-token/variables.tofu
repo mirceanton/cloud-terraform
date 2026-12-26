@@ -4,8 +4,9 @@ variable "account_id" {
 }
 
 variable "tokens" {
-  description = "Map of API tokens to create. Map key becomes the token name."
+  description = "Map of API tokens to create. Map key becomes the token name unless name is set."
   type = map(object({
+    name          = optional(string)
     rotation_days = optional(number, 30)
     validity_days = optional(number, 33)
     condition = optional(object({

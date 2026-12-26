@@ -1,85 +1,70 @@
-data "cloudflare_account_api_token_permission_groups_list" "all" {
-  account_id = var.account_id
-}
-
 locals {
-  _permission_groups_grouped = {
-    for pg in data.cloudflare_account_api_token_permission_groups_list.all.result :
-    pg.name => pg.id...
-  }
-  permission_groups_by_name = { for name, ids in local._permission_groups_grouped : name => ids[0] }
-
   credentialed = { for k, v in var.buckets : k => v if v.credentials != null }
   endpoint     = "https://${var.account_id}.r2.cloudflarestorage.com"
-}
 
-resource "time_rotating" "expiry" {
-  for_each      = local.credentialed
-  rotation_days = each.value.credentials.rotation_days
-}
+  # The S3 access key id is the token id, the secret access key is the SHA-256 of the token value.
+  s3_credentials = {
+    for k, v in local.credentialed : k => {
+      username = nonsensitive(module.token.token_ids[k])
+      password = sha256(module.token.tokens[k])
+      url      = local.endpoint
 
-resource "cloudflare_account_token" "this" {
-  for_each = local.credentialed
+      section = {
+        label = "R2"
+        fields = [
+          { label = "access_key_id", type = "STRING", value = nonsensitive(module.token.token_ids[k]) },
+          { label = "secret_access_key", type = "CONCEALED", value = sha256(module.token.tokens[k]) },
+          { label = "endpoint", type = "URL", value = local.endpoint },
+          { label = "bucket", type = "STRING", value = cloudflare_r2_bucket.this[k].name },
+          {
+            label = "public_base_url"
+            type  = "URL"
+            value = v.custom_domain != null ? "https://${v.custom_domain.domain}" : ""
+          },
+        ]
+      }
 
-  account_id = var.account_id
-  name       = "r2-${each.key}"
-
-  policies = [{
-    effect            = "allow"
-    permission_groups = [{ id = local.permission_groups_by_name[each.value.credentials.permission_group] }]
-    resources = jsonencode({
-      "com.cloudflare.edge.r2.bucket.${var.account_id}_default_${cloudflare_r2_bucket.this[each.key].name}" = "*"
-    })
-  }]
-
-  expires_on = timeadd(time_rotating.expiry[each.key].rfc3339, "${each.value.credentials.validity_days * 24}h")
-}
-
-data "onepassword_vault" "this" {
-  for_each = toset([for k, v in local.credentialed : v.credentials.onepassword.vault])
-  name     = each.key
-}
-
-resource "onepassword_item" "this" {
-  for_each = local.credentialed
-
-  vault    = data.onepassword_vault.this[each.value.credentials.onepassword.vault].uuid
-  title    = each.value.credentials.onepassword.item
-  category = "login"
-
-  username = cloudflare_account_token.this[each.key].id
-  password = sha256(cloudflare_account_token.this[each.key].value)
-  url      = local.endpoint
-
-  section {
-    label = "R2"
-
-    field {
-      label = "access_key_id"
-      type  = "STRING"
-      value = cloudflare_account_token.this[each.key].id
-    }
-    field {
-      label = "secret_access_key"
-      type  = "CONCEALED"
-      value = sha256(cloudflare_account_token.this[each.key].value)
-    }
-    field {
-      label = "endpoint"
-      type  = "URL"
-      value = local.endpoint
-    }
-    field {
-      label = "bucket"
-      type  = "STRING"
-      value = cloudflare_r2_bucket.this[each.key].name
-    }
-    field {
-      label = "public_base_url"
-      type  = "URL"
-      value = each.value.custom_domain != null ? "https://${each.value.custom_domain.domain}" : ""
+      onepassword = v.credentials.onepassword
     }
   }
+}
 
-  note_value = "This item is managed by github.com/mirceanton/cloud-terraform. Do not edit it manually."
+# No onepassword target here: the token itself is not what consumers need, see s3_credentials.
+module "token" {
+  source = "../cloudflare-account-token"
+
+  account_id = var.account_id
+  tokens = {
+    for k, v in local.credentialed : k => {
+      name          = "r2-${k}"
+      rotation_days = v.credentials.rotation_days
+      validity_days = v.credentials.validity_days
+      policies = [{
+        permission_groups = [v.credentials.permission_group]
+        resources = {
+          "com.cloudflare.edge.r2.bucket.${var.account_id}_default_${cloudflare_r2_bucket.this[k].name}" = "*"
+        }
+      }]
+    }
+  }
+}
+
+module "onepassword" {
+  source      = "../managed-credential"
+  credentials = local.s3_credentials
+}
+
+moved {
+  from = time_rotating.expiry
+  to   = module.token.time_rotating.expiry
+}
+
+moved {
+  from = cloudflare_account_token.this
+  to   = module.token.cloudflare_account_token.this
+}
+
+moved {
+  from = onepassword_item.this
+  to   = module.onepassword.onepassword_item.this
 }

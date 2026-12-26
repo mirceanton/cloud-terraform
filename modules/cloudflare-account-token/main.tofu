@@ -22,7 +22,7 @@ resource "cloudflare_account_token" "this" {
   for_each = var.tokens
 
   account_id = var.account_id
-  name       = each.key
+  name       = coalesce(each.value.name, each.key)
 
   policies = [
     for policy in each.value.policies : {

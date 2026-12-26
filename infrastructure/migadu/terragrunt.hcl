@@ -8,7 +8,7 @@ locals {
 }
 
 terraform {
-  source = "${get_repo_root()}/modules/migadu"
+  source = "${get_repo_root()}//modules/migadu"
 }
 
 inputs = {

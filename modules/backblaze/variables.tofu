@@ -33,7 +33,7 @@ variable "keys" {
     capabilities  = list(string)
     bucket_name   = optional(string)
     name_prefix   = optional(string)
-    rotation_days = optional(number)
+    rotation_days = optional(number, 30)
     onepassword = optional(object({
       vault = string
       item  = string

@@ -8,7 +8,7 @@ include "capabilities" {
 }
 
 terraform {
-  source = "${get_repo_root()}/modules/backblaze"
+  source = "${get_repo_root()}//modules/backblaze"
 }
 
 locals {

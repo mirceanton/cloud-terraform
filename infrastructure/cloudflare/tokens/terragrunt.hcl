@@ -3,7 +3,7 @@ include "root" {
 }
 
 terraform {
-  source = "${get_repo_root()}/modules/cloudflare-account-token"
+  source = "${get_repo_root()}//modules/cloudflare-account-token"
 }
 
 dependency "mirceanton_com" {
