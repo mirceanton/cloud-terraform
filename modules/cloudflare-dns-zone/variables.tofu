@@ -18,3 +18,9 @@ variable "records" {
   }))
   default = {}
 }
+
+variable "settings" {
+  description = "Map of zone setting IDs to their values, e.g. { ssl = \"strict\" }. Settings left out keep their current value and aren't managed."
+  type        = map(string)
+  default     = {}
+}
