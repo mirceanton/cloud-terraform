@@ -100,8 +100,8 @@ inputs = {
   }
 
   keys = {
-    # TODO: rotation_days = 30 once TrueNAS cloud sync tasks are managed in the
-    # home-ops repo and consume this key from 1Password automatically.
+    # Used by the TrueNAS cloud sync tasks (truenas-terraform). A rotation only reaches the NAS once
+    # `provider_secrets_wo_version` is bumped there, so keep the interval long.
     "mirceanton-truenas-backup-main" = {
       capabilities  = local.full
       bucket_name   = "mirceanton-truenas-backup"
