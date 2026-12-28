@@ -93,20 +93,6 @@ inputs = {
       }
     }
 
-    "pve-certbot" = {
-      rotation_days = 5
-      validity_days = 7
-      policies = [{
-        permission_groups = ["DNS Write", "Zone Read"]
-        resources         = { "com.cloudflare.api.account.zone.${dependency.mirceanton_com.outputs.zone_id}" = "*" }
-      }]
-      # TODO
-      # onepassword = {
-      #   vault = "terraform-proxmox"
-      #   item  = "pve-certbot - Cloudflare API Token"
-      # }
-    }
-
     "truenas-certbot" = {
       rotation_days = 5
       validity_days = 7
