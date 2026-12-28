@@ -19,6 +19,13 @@ terraform {
 inputs = {
   zone_name = local.domain
 
+  # Only affects records proxied by Cloudflare. The public cluster takes HTTPS only, so Cloudflare must
+  # never use plain HTTP to reach it, and has to check its certificate.
+  settings = {
+    ssl              = "strict" # Full (strict)
+    always_use_https = "on"
+  }
+
   records = {
     # ================================================
     # GitHub Pages -> main site

@@ -7,6 +7,14 @@ locals {
   non_srv_records = { for k, v in var.records : k => v if v.type != "SRV" }
 }
 
+resource "cloudflare_zone_setting" "this" {
+  for_each = var.settings
+
+  zone_id    = data.cloudflare_zone.this.id
+  setting_id = each.key
+  value      = each.value
+}
+
 resource "cloudflare_dns_record" "standard" {
   for_each = local.non_srv_records
 
