@@ -13,6 +13,20 @@ resource "b2_bucket" "this" {
     }
   }
 
+  dynamic "file_lock_configuration" {
+    for_each = each.value.object_lock_days != null ? [each.value.object_lock_days] : []
+    content {
+      is_file_lock_enabled = true
+      default_retention {
+        mode = "governance"
+        period {
+          duration = file_lock_configuration.value
+          unit     = "days"
+        }
+      }
+    }
+  }
+
   dynamic "cors_rules" {
     for_each = each.value.cors_rules
     content {
