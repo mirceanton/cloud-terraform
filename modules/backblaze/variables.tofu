@@ -8,6 +8,9 @@ variable "buckets" {
       days_from_uploading_to_hiding = optional(number)
       days_from_hiding_to_deleting  = optional(number)
     })), [])
+    # Turns on object lock: each upload cannot be deleted for this many days. Setting or removing it on an
+    # existing bucket replaces the bucket.
+    object_lock_days = optional(number)
     cors_rules = optional(list(object({
       cors_rule_name     = string
       allowed_origins    = list(string)

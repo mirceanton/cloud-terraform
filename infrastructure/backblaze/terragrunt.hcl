@@ -52,6 +52,20 @@ inputs = {
       ]
     }
 
+    # Nightly copy of Garage on the utils cluster, which holds the backups of the home cluster. Files that
+    # are deleted or overwritten in Garage stay here for another 30 days.
+    "mirceanton-garage-backup" = {
+      bucket_type      = "allPrivate"
+      object_lock_days = 30
+      lifecycle_rules = [
+        {
+          file_name_prefix              = ""
+          days_from_uploading_to_hiding = 0
+          days_from_hiding_to_deleting  = 30
+        }
+      ]
+    }
+
     # The harness DB keeps attachment metadata and shows files removed by this rule as expired.
     "mirceanton-harness-attachments" = {
       bucket_type = "allPrivate"
@@ -129,6 +143,18 @@ inputs = {
       onepassword = {
         vault = "kubernetes-utils-cloud"
         item  = "Backblaze - CNPG Backups"
+      }
+    }
+
+    # Used by the nightly Garage copy on the utils cluster (admin-ops). Without "deleteFiles" it can only
+    # hide files, so a leaked key cannot destroy the backups.
+    "mirceanton-garage-backup" = {
+      capabilities  = ["listBuckets", "listFiles", "readFiles", "writeFiles"]
+      bucket_name   = "mirceanton-garage-backup"
+      rotation_days = 90
+      onepassword = {
+        vault = "kubernetes-utils-cloud"
+        item  = "Backblaze - Garage Backups"
       }
     }
 
