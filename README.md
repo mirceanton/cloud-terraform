@@ -50,15 +50,15 @@ Every generated credential goes to the vault of whatever uses it:
 | `truenas-terraform-cloud`   | [`truenas-terraform`](https://github.com/mirceanton/truenas-terraform)   |
 | `cloud-terraform-generated` | Me: personal mailboxes and Obsidian sync                                 |
 
-They are replaced by the first apply after their `rotation_days` have passed. What happens to the old one depends on the service:
+They are replaced by the first apply after their `rotation_days` have passed, and the old one stops working right away:
 
-| Credential                       | Rotated after     | Expires by itself |
-| -------------------------------- | ----------------- | ----------------- |
-| Cloudflare API tokens            | 5 days            | After 7 days      |
-| R2 credentials                   | 30 days           | After 60 days     |
-| Backblaze keys                   | 7 to 180 days     | No                |
-| Migadu passwords of bots         | 30 days           | No                |
-| Migadu passwords of my mailboxes | 1 year or longer  | No                |
+| Credential                       | Rotated after    |
+| -------------------------------- | ---------------- |
+| Cloudflare API tokens            | 5 days           |
+| R2 credentials                   | 30 days          |
+| Backblaze keys                   | 7 to 180 days    |
+| Migadu passwords of bots         | 30 days          |
+| Migadu passwords of my mailboxes | 1 year or longer |
 
 ## 📁 Repository Structure
 
