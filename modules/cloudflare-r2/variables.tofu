@@ -39,4 +39,11 @@ variable "buckets" {
     }))
   }))
   default = {}
+
+  validation {
+    condition = alltrue([
+      for b in var.buckets : b.credentials.validity_days > b.credentials.rotation_days if b.credentials != null
+    ])
+    error_message = "validity_days must be greater than rotation_days, otherwise a token expires before it is rotated."
+  }
 }

@@ -15,8 +15,6 @@ locals {
       "${local_part}:${identity.local_part}" => merge(identity, { mailbox_local_part = local_part })
     }
   ]...)
-
-  managed_password_mailboxes = { for k, v in var.mailboxes : k => v if v.managed_password != null }
 }
 
 resource "migadu_mailbox" "mailbox" {
@@ -32,8 +30,8 @@ resource "migadu_mailbox" "mailbox" {
   may_access_imap         = each.value.may_access_imap
   may_access_pop3         = each.value.may_access_pop3
   may_access_manage_sieve = each.value.may_access_manage_sieve
-  password_method         = each.value.managed_password != null ? "password" : "invitation"
-  password                = each.value.managed_password != null ? random_password.mailbox[each.key].result : null
+  password_method         = "password"
+  password                = random_password.mailbox[each.key].result
   password_recovery_email = var.password_recovery_email
 }
 

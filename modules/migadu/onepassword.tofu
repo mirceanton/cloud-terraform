@@ -1,5 +1,5 @@
 locals {
-  op_vault_names = toset([for k, v in local.managed_password_mailboxes : v.managed_password.onepassword.vault])
+  op_vault_names = toset([for k, v in var.mailboxes : v.managed_password.onepassword.vault])
 }
 
 data "onepassword_vault" "this" {
@@ -8,7 +8,7 @@ data "onepassword_vault" "this" {
 }
 
 resource "onepassword_item" "mailbox" {
-  for_each = local.managed_password_mailboxes
+  for_each = var.mailboxes
 
   vault    = data.onepassword_vault.this[each.value.managed_password.onepassword.vault].uuid
   title    = coalesce(each.value.managed_password.onepassword.item, "Migadu - ${title(each.value.name)}")
