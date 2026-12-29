@@ -1,117 +1,129 @@
-# Terragrunt: Cloud Resources
+<div align="center">
 
-OpenTofu configurations for the cloud services I use, orchestrated via Terragrunt.
+# Cloud Resources - OpenTofu
 
-The repo manages my DNS, email and object storage. It also creates the scoped credentials that my other repos and clusters need for those services, rotates them, and hands them over through 1Password.
+![OpenTofu](https://img.shields.io/badge/opentofu-FFDA18?logo=opentofu&logoColor=black)
+![Terragrunt](https://img.shields.io/badge/terragrunt-orchestrated-565AE1)
+![Renovate](https://img.shields.io/badge/renovate-enabled-1A1F6C?logo=renovatebot&logoColor=white)
+![License](https://img.shields.io/github/license/mirceanton/cloud-terraform)
 
-## What it manages
+The cloud services behind my homelab as code, written in [OpenTofu](https://opentofu.org/), orchestrated by [Terragrunt](https://terragrunt.gruntwork.io/) and applied by [gruntled](https://github.com/mirceanton/gruntled).
 
-| Unit | Module | Resources |
-|---|---|---|
-| [`backblaze`](infrastructure/backblaze/terragrunt.hcl) | [`backblaze`](modules/backblaze) | B2 buckets for backups, Obsidian sync, attachments and the OpenTofu state of other repos, with their application keys |
-| [`cloudflare/zones/mirceanton.com`](infrastructure/cloudflare/zones/mirceanton.com/terragrunt.hcl) | [`cloudflare-dns-zone`](modules/cloudflare-dns-zone) | DNS records and HTTPS settings of my main domain |
-| [`cloudflare/zones/mirceaanton.com`](infrastructure/cloudflare/zones/mirceaanton.com/terragrunt.hcl) | [`cloudflare-dns-zone`](modules/cloudflare-dns-zone) | DNS records of my secondary domain, which redirects to the main one |
-| [`cloudflare/tokens`](infrastructure/cloudflare/tokens/terragrunt.hcl) | [`cloudflare-account-token`](modules/cloudflare-account-token) | Short-lived API tokens, mostly for DNS and ACME challenges |
-| [`cloudflare/r2`](infrastructure/cloudflare/r2/terragrunt.hcl) | [`cloudflare-r2`](modules/cloudflare-r2) | R2 buckets with their custom domains and S3 credentials |
-| [`migadu`](infrastructure/migadu/terragrunt.hcl) | [`migadu`](modules/migadu) | Mailboxes, aliases and send-as identities on `mirceanton.com` |
+</div>
 
-`cloudflare/tokens` and `cloudflare/r2` read zone IDs from the zone units, so Terragrunt applies the zones first.
+## 🎯 Scope
 
-## Layout
+This repository manages my DNS, email and object storage. It also creates the credentials that my clusters and other repositories need for those services, rotates them, and hands them over through 1Password.
 
-```text
-├── root.hcl         # remote state, included by every unit
-├── infrastructure/  # one Terragrunt unit per service: what exists
-├── modules/         # reusable OpenTofu modules: how it is created
-└── .env.1pass       # 1Password references for every variable a run needs
-```
+| Service           | What is managed                                                                               | Unit in [`infrastructure`](infrastructure)                    |
+| ----------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| **Cloudflare**    | DNS records of `mirceanton.com` and `mirceaanton.com`, HTTPS settings of the former           | [`cloudflare/zones`](infrastructure/cloudflare/zones)         |
+|                   | Short-lived API tokens, mostly for DNS and certificates                                       | [`cloudflare/tokens`](infrastructure/cloudflare/tokens)       |
+|                   | R2 buckets, with their custom domains and credentials                                         | [`cloudflare/r2`](infrastructure/cloudflare/r2)               |
+| **Backblaze B2**  | Buckets for backups, Obsidian sync, attachments and OpenTofu state, with their keys           | [`backblaze`](infrastructure/backblaze)                       |
+| **Migadu**        | Mailboxes, aliases and send-as identities on `mirceanton.com`                                 | [`migadu`](infrastructure/migadu)                             |
 
-Most changes only touch the `inputs` of a unit. Every option is described in the `variables.tofu` of its module.
+Some things are still set by hand:
 
-The state is in a Backblaze B2 bucket, `tfstate-cloud-terraform`, with one file per unit. That bucket and its key are not managed here, because this repo needs them to run.
+- the Cloudflare zones themselves, which are only looked up here
+- the rule that redirects `mirceaanton.com` to `mirceanton.com`; only its DNS records are here
+- the bucket with this repository's own state, and the admin credentials for each service
+- the 1Password vaults
 
-## Credentials
+## 🔑 Credentials
 
 ```mermaid
 flowchart LR
-    input[("1Password<br/>cloud-terraform")] -->|provider credentials| repo["this repo"]
-    repo -->|manages| cloud["Backblaze, Cloudflare, Migadu"]
-    repo -->|generated credentials| output[("1Password<br/>*-cloud vaults")]
-    output --> consumers["clusters and sibling repos"]
+    IN[("1Password<br/>cloud-terraform")] -->|admin credentials| REPO["cloud-terraform"]
+    REPO --> CLOUD["Cloudflare, Backblaze, Migadu"]
+    REPO -->|generated credentials| OUT[("1Password<br/>one vault per consumer")]
+    OUT --> USERS["Clusters and other repos"]
 ```
 
-The admin credentials for each provider are created by hand and live in the `cloud-terraform` vault. Everything generated from them goes to the vault of whoever uses it:
+Every generated credential goes to the vault of whatever uses it:
 
-| Vault | Used by |
-|---|---|
-| `kubernetes-home-ops-cloud` | [`home-ops`](https://github.com/mirceanton/home-ops) |
-| `kubernetes-utils-cloud` | [`admin-ops`](https://github.com/mirceanton/admin-ops) |
-| `kubernetes-public-cloud` | [`public-ops`](https://github.com/mirceanton/public-ops) |
-| `mikrotik-terraform-cloud` | [`mikrotik-terraform`](https://github.com/mirceanton/mikrotik-terraform) |
-| `truenas-terraform-cloud` | [`truenas-terraform`](https://github.com/mirceanton/truenas-terraform) |
-| `cloud-terraform-generated` | Me: personal mailboxes and Obsidian sync |
+| Vault                       | Used by                                                                  |
+| --------------------------- | ------------------------------------------------------------------------ |
+| `kubernetes-home-ops-cloud` | [`home-ops`](https://github.com/mirceanton/home-ops)                     |
+| `kubernetes-utils-cloud`    | [`admin-ops`](https://github.com/mirceanton/admin-ops)                   |
+| `kubernetes-public-cloud`   | [`public-ops`](https://github.com/mirceanton/public-ops)                 |
+| `mikrotik-terraform-cloud`  | [`mikrotik-terraform`](https://github.com/mirceanton/mikrotik-terraform) |
+| `truenas-terraform-cloud`   | [`truenas-terraform`](https://github.com/mirceanton/truenas-terraform)   |
+| `cloud-terraform-generated` | Me: personal mailboxes and Obsidian sync                                 |
 
-Don't edit the generated items, because an apply overwrites them.
+They are replaced by the first apply after their `rotation_days` have passed. What happens to the old one depends on the service:
 
-### Rotation
+| Credential                       | Rotated after     | Expires by itself |
+| -------------------------------- | ----------------- | ----------------- |
+| Cloudflare API tokens            | 5 days            | After 7 days      |
+| R2 credentials                   | 30 days           | After 60 days     |
+| Backblaze keys                   | 7 to 180 days     | No                |
+| Migadu passwords of bots         | 30 days           | No                |
+| Migadu passwords of my mailboxes | 1 year or longer  | No                |
 
-Each credential has a `rotation_days`. Once that has passed, the next apply replaces the credential and updates its 1Password item, so **rotation only happens if applies keep running**.
+## 📁 Repository Structure
 
-- **Cloudflare tokens** also expire, after `validity_days`. The ones in `cloudflare/tokens` rotate after 5 days and expire after 7, so if applies stop for longer than that, they stop working.
-- **Backblaze keys and Migadu passwords** don't expire, but the old one stops working as soon as it is replaced. Use a long interval for anything that can't pick up a new value by itself.
+```text
+cloud-terraform/
+├── infrastructure/     # Terragrunt units: real values, one state file each
+│   ├── backblaze/
+│   ├── cloudflare/
+│   │   ├── r2/
+│   │   ├── tokens/
+│   │   └── zones/      # One unit per domain, named after it
+│   └── migadu/
+├── modules/            # The OpenTofu modules behind the units
+├── root.hcl            # Remote state in a Backblaze B2 bucket, shared by all units
+├── .env.1pass          # 1Password references for the credentials, no actual secrets
+└── .taskfiles/         # Task definitions
+```
 
-## CI/CD
+## 🔄 How Changes Are Deployed
 
-[gruntled](https://github.com/mirceanton/gruntled) runs Terragrunt from the utils cluster:
+```mermaid
+flowchart LR
+    PR["Pull request"] --> Plan["Lint + gruntled plan"]
+    Plan --> Main["Merge to main"]
+    Main --> Apply["gruntled apply"]
+    Apply --> Cloud["Cloud services"]
+    Apply --> OP[("1Password")]
+```
 
-- It plans pull requests.
-- It applies `main` on every push that changes `root.hcl`, `infrastructure/` or `modules/`.
-- It also applies `main` twice a day to rotate credentials, and checks for drift an hour later.
+gruntled runs on my admin cluster. It plans pull requests that touch `root.hcl`, `infrastructure/` or `modules/`, and applies `main` after a merge. It also applies `main` twice a day, which is what rotates the credentials, and checks for drift an hour later.
 
-On GitHub it only shows change counts, a risk level and a link: full plans and errors stay in its [private UI](https://gruntled.admin.mirceanton.com/cloud-terraform).
+On GitHub it only shows change counts, a risk level and a link. Full plans and errors stay in its [private UI](https://gruntled.admin.mirceanton.com/cloud-terraform). GitHub Actions only runs the linters.
 
-It is deployed from [`admin-ops`](https://github.com/mirceanton/admin-ops/tree/main/apps/gruntled). Its secrets there have to match [`.env.1pass`](.env.1pass), so change both together.
+gruntled is deployed from [`admin-ops`](https://github.com/mirceanton/admin-ops/tree/main/apps/gruntled). **Its secrets there have to match [`.env.1pass`](.env.1pass), so change both together.**
 
-GitHub Actions only lints. Renovate updates the providers, tools and actions.
+## 🛠 Working in This Repository
 
-## Running it locally
-
-You need [mise](https://mise.jdx.dev), the [1Password CLI](https://developer.1password.com/docs/cli/) and access to the vaults above.
+[mise](https://mise.jdx.dev/) installs all the tools except the [1Password CLI](https://developer.1password.com/docs/cli/), which is only needed to plan by hand:
 
 ```sh
-mise trust
 mise install
 ```
 
-The 1Password provider needs its own login, which is not in `.env.1pass`. Set either `OP_CONNECT_HOST` and `OP_CONNECT_TOKEN`, or `OP_SERVICE_ACCOUNT_TOKEN`. Then plan everything:
+| Command           | What it does                                                |
+| ----------------- | ----------------------------------------------------------- |
+| `task`            | Lists all tasks                                             |
+| `task lint`       | Checks the workflows, then formats YAML and HCL files       |
+| `task lint:check` | Checks without changing anything; CI runs this on each push |
+
+To plan every unit by hand:
 
 ```sh
 op run --env-file=.env.1pass -- terragrunt run --all -- plan
 ```
 
-Or a single unit:
+This also needs `OP_CONNECT_HOST` and `OP_CONNECT_TOKEN`, which are not in `.env.1pass`.
 
-```sh
-op run --env-file=.env.1pass -- terragrunt run --working-dir infrastructure/migadu -- plan
-```
+### Before you change something
 
-Leave applying to gruntled: merge to `main` instead.
+- **Applies have to keep running.** If they stop for a week, the Cloudflare tokens expire, and with them certificate renewals and DNS updates.
+- **Rotation can break things.** An old Backblaze key or Migadu password stops working as soon as it is replaced. Whatever can't pick up a new one by itself needs a long `rotation_days`.
+- **Don't edit generated 1Password items.** The next apply overwrites them.
+- **Aliases only receive.** To send from another address, a mailbox needs an identity.
 
-Before you push, format and lint everything:
-
-```sh
-task lint
-```
-
-## Common changes
-
-- **Add a DNS record:** add an entry to `records` in the unit of the zone.
-- **Add a bucket:** add it to `buckets` in `backblaze` or `cloudflare/r2`. For B2, add a key scoped to it under `keys`.
-- **Add a Cloudflare token:** add it to `tokens` in `cloudflare/tokens`, with the fewest permission groups and zones that work.
-- **Add a mailbox:** add it to `mailboxes` in `migadu`. To send from another address, use an identity: aliases only receive.
-- **Hand a credential to another repo:** set `onepassword.vault` and `onepassword.item`. The vault has to exist already.
-- **Add a new secret input:** add it to `.env.1pass` and to gruntled's `ExternalSecret` in `admin-ops`.
-
-## License
+## 📜 License
 
 [MIT](LICENSE)
