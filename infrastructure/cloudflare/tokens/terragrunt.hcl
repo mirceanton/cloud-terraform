@@ -93,9 +93,11 @@ inputs = {
       }
     }
 
+    # Used by the ACME authenticator on the NAS (truenas-terraform). A rotation only reaches the NAS once
+    # `attributes_secrets_wo_version` is bumped there, so keep the interval long.
     "truenas-certbot" = {
-      rotation_days = 5
-      validity_days = 7
+      rotation_days = 180
+      validity_days = 190
       policies = [{
         permission_groups = ["DNS Write", "Zone Read"]
         resources         = { "com.cloudflare.api.account.zone.${dependency.mirceanton_com.outputs.zone_id}" = "*" }
