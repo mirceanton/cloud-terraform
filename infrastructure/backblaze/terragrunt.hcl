@@ -100,8 +100,8 @@ inputs = {
   }
 
   keys = {
-    # Used by the TrueNAS cloud sync tasks (truenas-terraform). A rotation only reaches the NAS once
-    # `provider_secrets_wo_version` is bumped there, so keep the interval long.
+    # Used by the TrueNAS cloud sync tasks (truenas-terraform). A rotated key only reaches the NAS with the
+    # next scheduled apply there, up to 8 hours later. Backups fail until then, so keep the interval long.
     "mirceanton-truenas-backup-main" = {
       capabilities  = local.full
       bucket_name   = "mirceanton-truenas-backup"

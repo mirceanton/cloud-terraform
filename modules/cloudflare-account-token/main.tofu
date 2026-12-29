@@ -38,4 +38,11 @@ resource "cloudflare_account_token" "this" {
 
   condition  = each.value.condition
   expires_on = timeadd(time_rotating.expiry[each.key].rfc3339, "${each.value.validity_days * 24}h")
+
+  # Moving expires_on only extends the token, its value stays the same: only a replacement rotates it. The id
+  # changes when a rotation is due, but not when rotation_days is edited.
+  lifecycle {
+    create_before_destroy = true
+    replace_triggered_by  = [time_rotating.expiry[each.key].id]
+  }
 }
