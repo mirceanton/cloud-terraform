@@ -4,7 +4,7 @@ version: "3"
 tasks:
   default:
     desc: Run all linters.
-    alias: ["fix", "all"]
+    aliases: ["fix", "all"]
     cmds:
       - task: actions
       - task: yaml
