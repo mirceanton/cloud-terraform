@@ -25,4 +25,9 @@ variable "tokens" {
     }))
   }))
   default = {}
+
+  validation {
+    condition     = alltrue([for t in var.tokens : t.validity_days > t.rotation_days])
+    error_message = "validity_days must be greater than rotation_days, otherwise a token expires before it is rotated."
+  }
 }
