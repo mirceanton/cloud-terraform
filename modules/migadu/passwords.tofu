@@ -12,7 +12,8 @@ resource "random_password" "mailbox" {
   min_numeric = 1
   min_special = 1
 
+  # The id changes when a rotation is due, but not when rotation_days is edited.
   lifecycle {
-    replace_triggered_by = [time_rotating.mailbox_password[each.key]]
+    replace_triggered_by = [time_rotating.mailbox_password[each.key].id]
   }
 }

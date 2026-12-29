@@ -9,7 +9,8 @@ variable "buckets" {
       days_from_hiding_to_deleting  = optional(number)
     })), [])
     # Turns on object lock: each upload cannot be deleted for this many days. Setting or removing it on an
-    # existing bucket replaces the bucket.
+    # existing bucket replaces the bucket. That fails while the module has keys: create_before_destroy on the keys
+    # also applies to the buckets, and the old bucket still has the name.
     object_lock_days = optional(number)
     cors_rules = optional(list(object({
       cors_rule_name     = string
