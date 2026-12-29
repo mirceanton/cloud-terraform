@@ -42,5 +42,8 @@ terraform.rc
 # Ignore direnv files
 .envrc
 
+# Loaded by mise, may contain plain text secrets. .env.1pass only has references, so it is committed
+.env
+
 # Terragrunt copies these from modules/, where Renovate updates them
 infrastructure/**/.terraform.lock.hcl
