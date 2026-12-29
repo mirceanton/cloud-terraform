@@ -10,7 +10,6 @@ locals {
   migadu_verification             = get_env("MIGADU_VERIFICATION_PRIMARY")
   google_verification             = get_env("GOOGLE_VERIFICATION_PRIMARY")
   discord_verification            = get_env("DISCORD_VERIFICATION")
-  home_ddns_name                  = get_env("HOME_DDNS_NAME")
 }
 
 terraform {
@@ -58,12 +57,12 @@ inputs = {
     # Public cluster at home
     # =================================================
     # The sites on the public cluster are CNAMEs to this one, created by external-dns in public-ops.
-    # It points at the router's dynamic DNS name, so it follows the home IP. It has to stay proxied:
-    # the router only lets Cloudflare in, and DNS would give away the home IP.
+    # The vpn record, managed in mikrotik-terraform, follows the home IP. This one has to stay
+    # proxied: the router only lets Cloudflare in.
     "home_origin" = {
       type    = "CNAME"
       name    = "origin"
-      value   = local.home_ddns_name
+      value   = "vpn.mirceanton.com"
       proxied = true
       comment = "Managed by github.com/mirceanton/cloud-terraform | Public cluster at home"
     },
