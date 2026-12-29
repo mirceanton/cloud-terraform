@@ -54,6 +54,20 @@ inputs = {
     },
 
     # =================================================
+    # Public cluster at home
+    # =================================================
+    # The sites on the public cluster are CNAMEs to this one, created by external-dns in public-ops.
+    # The vpn record, managed in mikrotik-terraform, follows the home IP. This one has to stay
+    # proxied: the router only lets Cloudflare in.
+    "home_origin" = {
+      type    = "CNAME"
+      name    = "origin"
+      value   = "vpn.mirceanton.com"
+      proxied = true
+      comment = "Managed by github.com/mirceanton/cloud-terraform | Public cluster at home"
+    },
+
+    # =================================================
     # Migadu Mail Records
     # =================================================
     "migadu_autoconfig" = {
