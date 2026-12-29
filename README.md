@@ -8,4 +8,4 @@ OpenTofu configurations for various cloud services I use, orchestrated via Terra
 
 It is deployed from [`admin-ops`](https://github.com/mirceanton/admin-ops/tree/main/apps/gruntled). Its secrets there have to match [`.env.1pass`](.env.1pass), so change both together.
 
-GitHub Actions only lints. To plan by hand, load the variables from `.env.1pass` and run `terragrunt run --all -- plan`.
+GitHub Actions lints every push, and runs the module tests (`task test`) when a module changes. To plan by hand, load the variables from `.env.1pass` and run `terragrunt run --all -- plan`.
