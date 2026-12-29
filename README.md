@@ -3,7 +3,6 @@
 # Cloud Resources - OpenTofu
 
 ![OpenTofu](https://img.shields.io/badge/opentofu-FFDA18?logo=opentofu&logoColor=black)
-![Terragrunt](https://img.shields.io/badge/terragrunt-orchestrated-565AE1)
 ![Renovate](https://img.shields.io/badge/renovate-enabled-1A1F6C?logo=renovatebot&logoColor=white)
 ![License](https://img.shields.io/github/license/mirceanton/cloud-terraform)
 
