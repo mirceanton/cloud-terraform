@@ -117,13 +117,6 @@ op run --env-file=.env.1pass -- terragrunt run --all -- plan
 
 This also needs `OP_CONNECT_HOST` and `OP_CONNECT_TOKEN`, which are not in `.env.1pass`.
 
-### Before you change something
-
-- **Applies have to keep running.** If they stop for a week, the Cloudflare tokens expire, and with them certificate renewals and DNS updates.
-- **Rotation can break things.** An old Backblaze key or Migadu password stops working as soon as it is replaced. Whatever can't pick up a new one by itself needs a long `rotation_days`.
-- **Don't edit generated 1Password items.** The next apply overwrites them.
-- **Aliases only receive.** To send from another address, a mailbox needs an identity.
-
 ## 📜 License
 
 [MIT](LICENSE)
