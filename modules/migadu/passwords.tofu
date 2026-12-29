@@ -1,10 +1,10 @@
 resource "time_rotating" "mailbox_password" {
-  for_each      = local.managed_password_mailboxes
-  rotation_days = coalesce(each.value.managed_password.rotation_days, 90)
+  for_each      = var.mailboxes
+  rotation_days = each.value.managed_password.rotation_days
 }
 
 resource "random_password" "mailbox" {
-  for_each = local.managed_password_mailboxes
+  for_each = var.mailboxes
 
   length      = 32
   min_lower   = 1
