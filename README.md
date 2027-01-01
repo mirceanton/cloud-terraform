@@ -20,7 +20,7 @@ This repository manages my DNS, email and object storage. It also creates the cr
 |                   | Short-lived API tokens, mostly for DNS and certificates                                       | [`cloudflare/tokens`](infrastructure/cloudflare/tokens)       |
 |                   | R2 buckets, with their custom domains and credentials                                         | [`cloudflare/r2`](infrastructure/cloudflare/r2)               |
 | **Backblaze B2**  | Buckets for backups, Obsidian sync, attachments and OpenTofu state, with their keys           | [`backblaze`](infrastructure/backblaze)                       |
-| **Migadu**        | Mailboxes, aliases and send-as identities on `mirceanton.com`                                 | [`migadu`](infrastructure/migadu)                             |
+| **Migadu**        | Mailboxes, aliases, and send-as and login identities on `mirceanton.com`                             | [`migadu`](infrastructure/migadu)                             |
 
 Some things are still set by hand:
 

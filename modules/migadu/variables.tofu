@@ -24,12 +24,29 @@ variable "mailboxes" {
     # Extra From addresses for this mailbox. An alias only receives; sending as another address needs an
     # identity. With password_use = "none" the identity is a sender persona only: SMTP authentication stays
     # with the mailbox address and password, the identity just authorizes the From address.
+    # With password_use = "custom" the identity logs in with its own address and a password that is
+    # generated, rotated and pushed to 1Password as set in its managed_password.
+    # Access settings left unset are not managed. On a new identity the provider then allows IMAP and
+    # POP3, so set all of them on one that can log in.
     identities = optional(list(object({
       local_part   = string
       name         = string
       may_send     = optional(bool, true)
       may_receive  = optional(bool, false)
       password_use = optional(string, "none")
+
+      may_access_imap         = optional(bool)
+      may_access_pop3         = optional(bool)
+      may_access_manage_sieve = optional(bool)
+
+      # Only used with password_use = "custom"
+      managed_password = optional(object({
+        rotation_days = optional(number, 30)
+        onepassword = optional(object({
+          vault = optional(string, "cloud-terraform-generated")
+          item  = optional(string) # defaults to "Migadu - <title-cased name>"
+        }), {})
+      }), {})
     })), [])
 
     # Terraform generates the mailbox password, rotates it every
