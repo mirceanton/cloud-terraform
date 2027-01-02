@@ -19,6 +19,7 @@ This repository manages my DNS, email and object storage. It also creates the cr
 | **Cloudflare**    | DNS records of `mirceanton.com` and `mirceaanton.com`, HTTPS settings of the former           | [`cloudflare/zones`](infrastructure/cloudflare/zones)         |
 |                   | Short-lived API tokens, mostly for DNS and certificates                                       | [`cloudflare/tokens`](infrastructure/cloudflare/tokens)       |
 |                   | R2 buckets, with their custom domains and credentials                                         | [`cloudflare/r2`](infrastructure/cloudflare/r2)               |
+|                   | The client certificate Cloudflare shows to the public cluster                                 | [`cloudflare/origin-pull`](infrastructure/cloudflare/origin-pull) |
 | **Backblaze B2**  | Buckets for backups, Obsidian sync, attachments and OpenTofu state, with their keys           | [`backblaze`](infrastructure/backblaze)                       |
 | **Migadu**        | Mailboxes, aliases, and send-as and login identities on `mirceanton.com`                             | [`migadu`](infrastructure/migadu)                             |
 
@@ -60,6 +61,8 @@ They are replaced by the first apply after their `rotation_days` have passed, an
 | Migadu passwords of bots         | 30 days          |
 | Migadu passwords of my mailboxes | 1 year or longer |
 
+The certificate Cloudflare shows to the public cluster is also replaced, 60 days before it expires, but without a gap.
+
 ## 📁 Repository Structure
 
 ```text
@@ -67,6 +70,7 @@ cloud-terraform/
 ├── infrastructure/     # Terragrunt units: real values, one state file each
 │   ├── backblaze/
 │   ├── cloudflare/
+│   │   ├── origin-pull/
 │   │   ├── r2/
 │   │   ├── tokens/
 │   │   └── zones/      # One unit per domain, named after it
