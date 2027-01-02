@@ -15,6 +15,11 @@ locals {
       "${local_part}:${identity.local_part}" => merge(identity, { mailbox_local_part = local_part })
     }
   ]...)
+
+  # Identities that log in with a password of their own
+  password_identities = {
+    for key, identity in local.all_identities : key => identity if identity.password_use == "custom"
+  }
 }
 
 resource "migadu_mailbox" "mailbox" {
@@ -53,6 +58,11 @@ resource "migadu_identity" "identities" {
   may_send     = each.value.may_send
   may_receive  = each.value.may_receive
   password_use = each.value.password_use
+  password     = contains(keys(local.password_identities), each.key) ? random_password.identity[each.key].result : null
+
+  may_access_imap         = each.value.may_access_imap
+  may_access_pop3         = each.value.may_access_pop3
+  may_access_manage_sieve = each.value.may_access_manage_sieve
 
   depends_on = [migadu_mailbox.mailbox]
 }

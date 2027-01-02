@@ -23,6 +23,25 @@ inputs = {
       name             = "Personal"
       aliases          = ["me", "personal", "business", "contact", "dmarc"]
       managed_password = { rotation_days = 365 }
+      identities = [
+        # Read-only login for the IMAP MCP server. It reads this mailbox and cannot send.
+        {
+          local_part              = "assistant"
+          name                    = "Assistant"
+          password_use            = "custom"
+          may_send                = false
+          may_receive             = false
+          may_access_imap         = true
+          may_access_pop3         = false
+          may_access_manage_sieve = false
+          managed_password = {
+            onepassword = {
+              vault = "kubernetes-home-ops-cloud"
+              item  = "Assistant IMAP"
+            }
+          }
+        }
+      ]
     }
     "spam" = {
       name             = "Spam"
