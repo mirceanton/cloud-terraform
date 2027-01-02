@@ -39,5 +39,16 @@ inputs = {
         }
       }
     }
+
+    # Postgres backups of the public cluster (public-ops), one folder per database. CloudNativePG deletes
+    # the old ones itself, so nothing expires here.
+    "public-ops-cnpg" = {
+      credentials = {
+        onepassword = {
+          vault = "kubernetes-public-cloud"
+          item  = "CNPG Backups - R2"
+        }
+      }
+    }
   }
 }
