@@ -101,6 +101,7 @@ provider "registry.opentofu.org/metio/migadu" {
   version     = "2026.12.29"
   constraints = "2026.12.29"
   hashes = [
+    "h1:+AGOs6+pVHqR+o/TdC9QBmneNjpUjv08ITrIqne7eVk=",
     "h1:5PECITs87KG1qsUk8qs9eTR8r3BJ25GR481fK57ok0o=",
     "h1:96UMxAA67sV3qbUOArZzdKMTw5GGpWqR4/wozznAbzM=",
     "h1:FsBlCjjF6DaTmaDXd2XeJxPs3cJePQ40h7uV7iDNwyY=",
